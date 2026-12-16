@@ -16,9 +16,16 @@ const photos = (await getPhotos()).map((p) => ({ ...p, r: resolvePhoto(p.data) }
   <div class="grid">
     {
       photos.map((p, i) => (
-        <a href={`/photography/${p.id}/`} title={p.data.title} class="blur-in" style={p.r.background && `background-image:${p.r.background}`}>
+        <a href={`/photography/${p.id}/`} title={p.data.title} class="blur-in"
+          style={[
+            p.r.background && `background-image:${p.r.background}`,
+            p.r.width && p.r.height && `aspect-ratio:${p.r.width}/${p.r.height}`,
+          ].filter(Boolean).join(';')}
+        >
           <img
             src={p.r.thumb}
+            width={p.r.width}
+            height={p.r.height}
             alt={p.data.alt ?? p.data.title ?? ''}
             loading={i < 8 ? 'eager' : 'lazy'}
             decoding="async"
@@ -31,17 +38,29 @@ const photos = (await getPhotos()).map((p) => ({ ...p, r: resolvePhoto(p.data) }
 </Base>
 
 <style>
+  /* Masonry: photos keep their own aspect ratio. Columns fill top to bottom. */
   .grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
-    gap: 0.5rem;
+    columns: 14rem;
+    column-gap: 0.5rem;
     margin-top: 1.5rem;
   }
-  .grid a { display: block; aspect-ratio: 1; }
+  .grid a {
+    display: block;
+    margin-bottom: 0.5rem;
+    break-inside: avoid;
+  }
+  /* Where native masonry is supported, keep yaml order left to right instead. */
+  @supports (display: grid-lanes) {
+    .grid {
+      display: grid-lanes;
+      grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+      gap: 0.5rem;
+    }
+    .grid a { margin-bottom: 0; }
+  }
   .grid img {
     width: 100%;
-    height: 100%;
-    object-fit: cover;
+    height: auto;
     display: block;
     /* Some HDR headroom in the grid, but not every thumbnail at full brightness. */
     dynamic-range-limit: constrained;
