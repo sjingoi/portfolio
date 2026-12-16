@@ -88,7 +88,7 @@ function r2Put(bucket, key, file) {
       '--content-type', 'image/jpeg',
       '--cache-control', 'public, max-age=31536000, immutable',
     ],
-    { stdio: ['ignore', 'ignore', 'inherit'] },
+    { stdio: ['ignore', 'ignore', 'inherit'], env: { ...process.env, WRANGLER_HIDE_BANNER: 'true' } },
   );
 }
 
@@ -100,7 +100,11 @@ async function main() {
   }
   for (const d of ['thumbs', 'large', 'full']) await mkdir(path.join(OUT_DIR, d), { recursive: true });
 
-  const files = (await readdir(INPUT_DIR)).filter((f) => /\.jpe?g$/i.test(f)).sort();
+  const allFiles = (await readdir(INPUT_DIR)).filter((f) => !f.startsWith('.'));
+  const files = allFiles.filter((f) => /\.jpe?g$/i.test(f)).sort();
+  for (const f of allFiles.filter((f) => !files.includes(f))) {
+    console.warn(`skipping ${f}: only JPEGs with a gain map are supported (re-export it as JPEG with HDR output)`);
+  }
   const oldMeta = await readJson(META_FILE, {});
   const meta = {};
 
@@ -148,7 +152,23 @@ async function main() {
     if (!/^https?:\/\//.test(e.src) && !meta[e.src]) console.warn(`warning: photos.yaml entry "${e.id}" points at ${e.src}, which isn't in photos/`);
   }
 
+  // Save before uploading so processing isn't lost if the upload fails.
+  await writeFile(META_FILE, JSON.stringify(meta, null, 2) + '\n');
+
   if (upload) {
+    let who = '';
+    try {
+      who = execFileSync('npx', ['wrangler', 'whoami'], {
+        encoding: 'utf8',
+        stdio: ['ignore', 'pipe', 'pipe'],
+        env: { ...process.env, WRANGLER_HIDE_BANNER: 'true' },
+      });
+    } catch (e) {
+      who = `${e.stdout ?? ''}${e.stderr ?? ''}`;
+    }
+    if (/not authenticated/i.test(who) || !/logged in/i.test(who)) {
+      throw new Error('Not logged in to Cloudflare. Run `npx wrangler login` once, then run this again.');
+    }
     const bucket = process.env.R2_BUCKET;
     if (!bucket) throw new Error('Set R2_BUCKET (e.g. in .env) to upload.');
     for (const [file, m] of Object.entries(meta)) {
