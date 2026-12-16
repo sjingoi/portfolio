@@ -84,7 +84,7 @@ stay in R2; delete them in the dashboard if you care.
 ### Cloudflare R2 setup (one-time)
 
 1. Cloudflare dashboard → R2 → **Create bucket**, e.g. `sebsite-photos`.
-2. Bucket → Settings → **Custom Domains** → connect e.g. `photos.<your-domain>`.
+2. Bucket → Settings → **Custom Domains** → connect e.g. `photos.jingoi.com`.
 3. `cp .env.example .env` and set `R2_BUCKET`.
 4. `npx wrangler login` (once).
 
@@ -93,7 +93,7 @@ stay in R2; delete them in the dashboard if you care.
 Cloudflare dashboard → Workers & Pages → Create → Pages → **Connect to Git** → `sjingoi/portfolio`:
 
 - Framework preset: Astro, build command `npm run build`, output directory `dist`
-- Environment variable: `PUBLIC_PHOTOS_URL=https://photos.<your-domain>`
+- Environment variable: `PUBLIC_PHOTOS_URL=https://photos.jingoi.com`
 - Node version comes from `.node-version`
 
 Then Custom domains → add your domain. Every push to `main` deploys, and other branches get preview URLs.
