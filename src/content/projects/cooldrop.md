@@ -2,9 +2,10 @@
 title: Cooldrop
 description: Fast peer-to-peer file transfer between any devices, built on WebRTC.
 github: https://github.com/sjingoi/cooldrop-2
-url: https://cooldrop.cc
 tags: [WebRTC, TypeScript, Svelte, Kotlin]
-order: 1
+order: 2
+date: Apr 2023 — Jun 2024
+thumbnail: https://github.com/sjingoi/cooldrop-2/raw/main/client/src/lib-seb/product-screenshots/All%20Devices.png
 ---
 
 Cooldrop sends files directly between devices over WebRTC. A small Node signaling server
