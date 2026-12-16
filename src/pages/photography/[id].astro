@@ -1,0 +1,58 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { photoUrl } from '../../config';
+
+export async function getStaticPaths() {
+  const photos = await getCollection('photos');
+  return photos.map((photo, i) => ({
+    params: { id: photo.id },
+    props: { photo, prev: photos[i - 1], next: photos[i + 1] },
+  }));
+}
+
+const { photo, prev, next } = Astro.props;
+const { src, title, caption, alt, date, location, width, height } = photo.data;
+const meta = [
+  location,
+  date?.toLocaleDateString('en-CA', { year: 'numeric', month: 'long', timeZone: 'UTC' }),
+].filter(Boolean);
+---
+
+<Base title={title ?? 'Photo'} description={caption} wide>
+  <p class="nav narrow">
+    <a href="/photography/">← all photos</a>
+    <span>
+      {prev && <a href={`/photography/${prev.id}/`}>prev</a>}
+      {next && <a href={`/photography/${next.id}/`}>next</a>}
+    </span>
+  </p>
+
+<figure>
+  <img src={photoUrl(src)} alt={alt ?? title ?? ''} width={width} height={height} decoding="async" fetchpriority="high" />
+  {
+    (title || caption || meta.length > 0) && (
+      <figcaption>
+        {title && <strong>{title}</strong>}
+        {caption && <span>{caption}</span>}
+        {meta.length > 0 && <span class="muted">{meta.join(' · ')}</span>}
+      </figcaption>
+    )
+  }
+</figure>
+</Base>
+
+<style>
+  .nav { display: flex; justify-content: space-between; }
+  .nav span { display: flex; gap: 1rem; }
+  figure { margin: 0; }
+  img {
+    display: block;
+    margin: 0 auto;
+    max-height: 85vh;
+    width: auto;
+    /* Full HDR headroom. Gain-map JPEGs render as HDR automatically in Chrome/Safari on HDR displays. */
+    dynamic-range-limit: no-limit;
+  }
+  figcaption { max-width: 42rem; margin-inline: auto; display: flex; flex-direction: column; gap: 0.25rem; margin-top: 1rem; }
+</style>

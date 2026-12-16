@@ -1,0 +1,4 @@
+# Photo files are served from R2 in production (see README).
+# Anything here is for local testing only and is not committed.
+*
+!.gitignore

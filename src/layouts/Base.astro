@@ -1,0 +1,98 @@
+---
+import { SITE } from '../config';
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** Use a wider column (for photos). */
+  wide?: boolean;
+}
+
+const { title, description = SITE.description, wide = false } = Astro.props;
+const fullTitle = title ? `${title} · ${SITE.name}` : SITE.name;
+const path = Astro.url.pathname;
+const nav = [
+  { href: '/', label: 'projects' },
+  { href: '/photography/', label: 'photography' },
+  { href: SITE.github, label: 'github' },
+  { href: `mailto:${SITE.email}`, label: 'email' },
+];
+const isActive = (href: string) =>
+  href.startsWith('/') && (href === '/' ? path === '/' || path.startsWith('/projects') : path.startsWith(href));
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{fullTitle}</title>
+  </head>
+  <body class:list={{ wide }}>
+    <header>
+      <a class="name" href="/">{SITE.name}</a>
+      <nav>
+        {nav.map((l) => <a href={l.href} aria-current={isActive(l.href) ? 'page' : undefined}>{l.label}</a>)}
+      </nav>
+    </header>
+    <main>
+      <slot />
+    </main>
+  </body>
+</html>
+
+<style is:global>
+  :root {
+    --bg: #fafaf9;
+    --fg: #1c1917;
+    --muted: #78716c;
+    --link: #1d4ed8;
+    --rule: #e7e5e4;
+    color-scheme: light dark;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #111111;
+      --fg: #e7e5e4;
+      --muted: #8a8580;
+      --link: #93b4ff;
+      --rule: #262626;
+    }
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html { background: var(--bg); color: var(--fg); }
+  body {
+    margin: 0;
+    padding: 2.5rem 1.25rem 4rem;
+    font: 16px/1.6 ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  }
+  body > header, body > main { max-width: 42rem; margin-inline: auto; }
+  body.wide > main { max-width: 72rem; }
+  .narrow { max-width: 42rem; margin-inline: auto; }
+  a { color: var(--link); text-underline-offset: 0.2em; }
+  a:hover { text-decoration-thickness: 2px; }
+  h1, h2, h3 { line-height: 1.25; font-weight: 600; }
+  h1 { font-size: 1.5rem; }
+  h2 { font-size: 1.15rem; margin-top: 2.5rem; }
+  .muted { color: var(--muted); }
+  code { font: 0.9em ui-monospace, SFMono-Regular, Menlo, monospace; }
+  img { max-width: 100%; height: auto; }
+</style>
+
+<style>
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.5rem 1.5rem;
+    margin-bottom: 2.5rem;
+  }
+  .name { color: var(--fg); font-weight: 600; text-decoration: none; }
+  nav { display: flex; gap: 1rem; }
+  nav a { color: var(--muted); text-decoration: none; }
+  nav a:hover, nav a[aria-current='page'] { color: var(--fg); }
+</style>
