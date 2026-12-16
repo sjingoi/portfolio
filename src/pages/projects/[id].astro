@@ -9,14 +9,14 @@ export async function getStaticPaths() {
 
 const { project } = Astro.props;
 const { Content } = await render(project);
-const { title, description, github, url, year, tags } = project.data;
+const { title, description, github, url, year, date, tags } = project.data;
 ---
 
 <Base title={title} description={description}>
   <p><a href="/">← projects</a></p>
   <h1>{title}</h1>
   <p class="muted">
-    {[year, ...tags].filter(Boolean).join(' · ')}
+    {[date ?? year, ...tags].filter(Boolean).join(' · ')}
   </p>
   <p class="links">
     {github && <a href={github}>source on GitHub</a>}

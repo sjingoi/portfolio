@@ -10,8 +10,8 @@ const projects = (await getCollection('projects', (p) => !p.data.draft)).sort(
 
 <Base>
   <p>
-    Hi, I'm Sebastian. I study Computer Science at the University of Toronto and like building
-    software that is useful and pleasant to use. Outside of that: skiing, astronomy,
+    Hi, I'm Sebastian. I study Computer Science at the University of Toronto. My current
+    interests are embedded development, especially in the context of Aerospace. Outside of that, I do skiing, astronomy,
     and <a href="/photography/">photography</a>.
   </p>
 
@@ -19,10 +19,17 @@ const projects = (await getCollection('projects', (p) => !p.data.draft)).sort(
   <ul class="projects">
     {
       projects.map((p) => (
-        <li>
-          <a href={`/projects/${p.id}/`}>{p.data.title}</a>
-          {p.data.year && <span class="muted"> · {p.data.year}</span>}
-          <div class="muted">{p.data.description}</div>
+        <li class:list={{ 'has-thumb': p.data.thumbnail }}>
+          <div>
+            <a href={`/projects/${p.id}/`}>{p.data.title}</a>
+            {(p.data.date ?? p.data.year) && <span class="muted"> · {p.data.date ?? p.data.year}</span>}
+            <div class="muted">{p.data.description}</div>
+          </div>
+          {p.data.thumbnail && (
+            <a href={`/projects/${p.id}/`} class="thumb" tabindex="-1" aria-hidden="true">
+              <img src={p.data.thumbnail} alt="" loading="lazy" decoding="async" />
+            </a>
+          )}
         </li>
       ))
     }
@@ -32,4 +39,6 @@ const projects = (await getCollection('projects', (p) => !p.data.draft)).sort(
 
 <style>
   .projects { list-style: none; padding: 0; display: grid; gap: 1.1rem; }
+  .has-thumb { display: grid; grid-template-columns: 1fr auto; gap: 1rem; align-items: start; }
+  .thumb img { display: block; height: 6rem; width: auto; border-radius: 4px; }
 </style>
