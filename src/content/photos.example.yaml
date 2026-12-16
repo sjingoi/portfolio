@@ -2,7 +2,7 @@
 #
 # Usually you don't write entries from scratch: `npm run photos` appends an entry
 # (id + src) for every new file in photos/, and you fill in the rest.
-# Entries show on /photography in the order they appear.
+# Entries show on /photography newest first, by the EXIF capture date in the file (entry order breaks ties).
 
 # Every field, filled in:
 - id: milky-way-algonquin            # URL slug, must be unique -> /photography/milky-way-algonquin/
@@ -11,7 +11,7 @@
   caption: 20 × 15s exposures stacked, shot from the dock around 1am.
   alt: The Milky Way rising over a dark lake lined with pine trees   # for screen readers
   location: Algonquin Park, Ontario
-  date: 2025-08-14                   # YYYY-MM-DD; shown as "August 2025"
+  date: 2025-08-14                   # YYYY-MM-DD; shown as "August 2025"; also used for sorting if the file has no EXIF date
 
 # The minimum: just id + src.
 - id: toronto-skyline

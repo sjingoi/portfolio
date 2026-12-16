@@ -1,4 +1,4 @@
-# Photos shown on /photography, in this order (reorder freely).
+# Photos shown on /photography, newest first by EXIF capture date (entry order only breaks ties).
 #
 # Workflow:
 #   1. Export full-size JPEGs with an HDR gain map into photos/ (gitignored).

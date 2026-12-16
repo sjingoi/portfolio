@@ -4,6 +4,8 @@ import metaJson from '../content/photos.meta.json';
 
 interface GeneratedMeta {
   hdr: boolean;
+  /** EXIF capture time (ISO 8601), or null if the photo has none. */
+  takenAt?: string | null;
   width: number;
   height: number;
   largeWidth: number;
@@ -63,7 +65,19 @@ export function resolvePhoto(p: PhotoEntry) {
   };
 }
 
-/** All photos, in the order they appear in photos.yaml. */
+/** When a photo was taken: EXIF capture time, else the yaml `date`. */
+function takenTime(p: { src: string; date?: Date }) {
+  const exif = meta[p.src]?.takenAt;
+  const t = exif ? Date.parse(exif) : p.date?.getTime();
+  return t === undefined || Number.isNaN(t) ? undefined : t;
+}
+
+/** All photos, newest first by capture date. Photos without a date go last, in photos.yaml order. */
 export async function getPhotos() {
-  return (await getCollection('photos')).sort((a, b) => a.data.position - b.data.position);
+  return (await getCollection('photos')).sort((a, b) => {
+    const ta = takenTime(a.data);
+    const tb = takenTime(b.data);
+    if (ta !== tb) return tb === undefined ? -1 : ta === undefined ? 1 : tb - ta;
+    return a.data.position - b.data.position;
+  });
 }

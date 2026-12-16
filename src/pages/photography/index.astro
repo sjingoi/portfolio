@@ -2,8 +2,31 @@
 import Base from '../../layouts/Base.astro';
 import { getPhotos, resolvePhoto } from '../../lib/photos';
 
-// Order on the page = order in photos.yaml.
+// Newest first by capture date (see getPhotos).
 const photos = (await getPhotos()).map((p) => ({ ...p, r: resolvePhoto(p.data) }));
+
+/** Columns on narrow screens (up to 48rem wide). Try 2 or 3. */
+const NARROW_COLS = 3;
+
+// Masonry, done at build time: each photo goes into the column that is currently shortest,
+// so photos read roughly left to right in date order. One layout per column count;
+// CSS shows the one that fits the screen (hidden ones don't load their lazy images).
+const layouts = [
+  { name: 'cn', cols: NARROW_COLS },
+  { name: 'c3', cols: 3 },
+  { name: 'c4', cols: 4 },
+  { name: 'c5', cols: 5 },
+].map(({ name, cols }) => {
+  const columns: { p: (typeof photos)[number]; i: number }[][] = Array.from({ length: cols }, () => []);
+  const heights = new Array(cols).fill(0);
+  photos.forEach((p, i) => {
+    const c = heights.indexOf(Math.min(...heights));
+    columns[c].push({ p, i });
+    // Height relative to column width, plus a little for the gap below each photo.
+    heights[c] += (p.r.width && p.r.height ? p.r.height / p.r.width : 1) + 0.03;
+  });
+  return { name, cols, columns };
+});
 ---
 
 <Base title="Photography" description="Photography by Sebastian Jingoi, displayed in HDR where supported." wide>
@@ -13,59 +36,51 @@ const photos = (await getPhotos()).map((p) => ({ ...p, r: resolvePhoto(p.data) }
     {photos.length === 0 && <p class="muted">No photos yet.</p>}
   </div>
 
-  <div class="grid">
-    {
-      photos.map((p, i) => (
-        <a href={`/photography/${p.id}/`} title={p.data.title} class="blur-in"
-          style={[
-            p.r.background && `background-image:${p.r.background}`,
-            p.r.width && p.r.height && `aspect-ratio:${p.r.width}/${p.r.height}`,
-          ].filter(Boolean).join(';')}
-        >
-          <img
-            src={p.r.thumb}
-            width={p.r.width}
-            height={p.r.height}
-            alt={p.data.alt ?? p.data.title ?? ''}
-            loading={i < 8 ? 'eager' : 'lazy'}
-            decoding="async"
-            onload="this.classList.add('loaded')"
-          />
-        </a>
-      ))
-    }
-  </div>
+  {
+    layouts.map((l) => (
+      <div class:list={['grid', l.name]} style={`--cols:${l.cols}`}>
+        {l.columns.map((col) => (
+          <div class="col">
+            {col.map(({ p, i }) => (
+              <a
+                href={`/photography/${p.id}/`}
+                title={p.data.title}
+                class="blur-in"
+                style={[
+                  p.r.background && `background-image:${p.r.background}`,
+                  p.r.width && p.r.height && `aspect-ratio:${p.r.width}/${p.r.height}`,
+                ]
+                  .filter(Boolean)
+                  .join(';')}
+              >
+                <img
+                  src={p.r.thumb}
+                  width={p.r.width}
+                  height={p.r.height}
+                  alt={p.data.alt ?? p.data.title ?? ''}
+                  loading={i < 8 ? 'eager' : 'lazy'}
+                  decoding="async"
+                  onload="this.classList.add('loaded')"
+                />
+              </a>
+            ))}
+          </div>
+        ))}
+      </div>
+    ))
+  }
 </Base>
 
 <style>
-  /* Masonry: photos keep their own aspect ratio. Columns fill top to bottom. */
   .grid {
-    columns: 14rem;
-    column-gap: 0.5rem;
+    display: none;
+    grid-template-columns: repeat(var(--cols), 1fr);
+    align-items: start;
+    gap: 0.5rem;
     margin-top: 1.5rem;
   }
-  .grid a {
-    display: block;
-    margin-bottom: 0.5rem;
-    break-inside: avoid;
-  }
-  /* Where native masonry is supported, keep yaml order left to right instead. */
-  @supports (display: grid-lanes) {
-    .grid {
-      display: grid-lanes;
-      grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
-      gap: 0.5rem;
-    }
-    .grid a { margin-bottom: 0; }
-  }
-  /* Narrow screens: a fixed column count instead of a single column. Try 2 or 3. */
-  @media (max-width: 48rem) {
-    .grid {
-      --narrow-cols: 3;
-      columns: var(--narrow-cols);
-      grid-template-columns: repeat(var(--narrow-cols), 1fr);
-    }
-  }
+  .col { display: grid; gap: 0.5rem; }
+  .grid a { display: block; }
   .grid img {
     width: 100%;
     height: auto;
@@ -73,4 +88,10 @@ const photos = (await getPhotos()).map((p) => ({ ...p, r: resolvePhoto(p.data) }
     /* Some HDR headroom in the grid, but not every thumbnail at full brightness. */
     dynamic-range-limit: constrained;
   }
+
+  /* Exactly one layout is shown at any width. */
+  @media (max-width: 48rem) { .grid.cn { display: grid; } }
+  @media (min-width: 48.01rem) and (max-width: 62rem) { .grid.c3 { display: grid; } }
+  @media (min-width: 62.01rem) and (max-width: 76rem) { .grid.c4 { display: grid; } }
+  @media (min-width: 76.01rem) { .grid.c5 { display: grid; } }
 </style>
