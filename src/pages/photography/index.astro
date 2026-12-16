@@ -58,6 +58,14 @@ const photos = (await getPhotos()).map((p) => ({ ...p, r: resolvePhoto(p.data) }
     }
     .grid a { margin-bottom: 0; }
   }
+  /* Narrow screens: a fixed column count instead of a single column. Try 2 or 3. */
+  @media (max-width: 48rem) {
+    .grid {
+      --narrow-cols: 3;
+      columns: var(--narrow-cols);
+      grid-template-columns: repeat(var(--narrow-cols), 1fr);
+    }
+  }
   .grid img {
     width: 100%;
     height: auto;
