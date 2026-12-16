@@ -11,3 +11,43 @@
 #   date:      optional, e.g. 2025-08-14
 #
 # See photos.example.yaml for filled-in examples.
+
+- id: 20241005-dsc02361-2
+  src: 20241005-DSC02361-2.jpg
+  title: 'Moore Lake'
+
+- id: dsc06746
+  src: DSC06746.JPG
+  title: 'Gary is the GOAT'
+
+- id: dsc07303
+  src: DSC07303.JPG
+  title: 'Snowy Neighbourhood'
+
+- id: dsc08063
+  src: DSC08063.JPG
+  title: 'HDR'
+
+- id: dsc08074
+  src: DSC08074.JPG
+  title: 'Road somewhere in Ontario'
+
+- id: dsc08579
+  src: DSC08579.JPG
+  title: 'Mt Rainier'
+
+- id: dsc08591
+  src: DSC08591.JPG
+  title: 'Cascades'
+
+- id: dsc09056
+  src: DSC09056.JPG
+  title: 'Cedar Lake'
+
+- id: dsc09234
+  src: DSC09234.JPG
+  title: 'Tyndall Lake lit by the third quarter moon'
+
+- id: dsc09255
+  src: DSC09255.JPG
+  title: 'Tyndall Lake Bortle 1'
