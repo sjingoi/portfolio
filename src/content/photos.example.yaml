@@ -1,0 +1,27 @@
+# Example entries for photos.yaml. This file is NOT read by the site; copy what you need.
+#
+# Usually you don't write entries from scratch: `npm run photos` appends an entry
+# (id + src) for every new file in photos/, and you fill in the rest.
+# Entries show on /photography in the order they appear.
+
+# Every field, filled in:
+- id: milky-way-algonquin            # URL slug, must be unique -> /photography/milky-way-algonquin/
+  src: DSC04512.jpg                  # file name in photos/ (exactly as exported)
+  title: Milky Way over the lake     # shown under the photo and as the page title
+  caption: 20 × 15s exposures stacked, shot from the dock around 1am.
+  alt: The Milky Way rising over a dark lake lined with pine trees   # for screen readers
+  location: Algonquin Park, Ontario
+  date: 2025-08-14                   # YYYY-MM-DD; shown as "August 2025"
+
+# The minimum: just id + src.
+- id: toronto-skyline
+  src: DSC05120.jpg
+
+# A photo hosted somewhere else (not processed by npm run photos).
+# Here you can give a thumbnail and size yourself; width/height prevent layout jump while loading.
+- id: borrowed-from-elsewhere
+  src: https://example.com/some-photo.jpg
+  thumb: https://example.com/some-photo-small.jpg
+  width: 6000
+  height: 4000
+  title: Hosted elsewhere

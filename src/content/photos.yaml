@@ -9,3 +9,5 @@
 #   src:       file name in photos/ (or a full https:// URL)
 #   title, caption, alt, location: optional text
 #   date:      optional, e.g. 2025-08-14
+#
+# See photos.example.yaml for filled-in examples.
