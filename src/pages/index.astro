@@ -2,10 +2,12 @@
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import { SITE } from '../config';
+import { resolveThumbnail } from '../lib/thumbnails';
 
 const projects = (await getCollection('projects', (p) => !p.data.draft)).sort(
   (a, b) => a.data.order - b.data.order || (b.data.year ?? 0) - (a.data.year ?? 0),
 );
+const thumbs = await Promise.all(projects.map((p) => p.data.thumbnail && resolveThumbnail(p.data.thumbnail)));
 ---
 
 <Base>
@@ -18,16 +20,30 @@ const projects = (await getCollection('projects', (p) => !p.data.draft)).sort(
   <h2>Projects</h2>
   <ul class="projects">
     {
-      projects.map((p) => (
+      projects.map((p, i) => (
         <li class:list={{ 'has-thumb': p.data.thumbnail }}>
           <div>
             <a href={`/projects/${p.id}/`}>{p.data.title}</a>
             {(p.data.date ?? p.data.year) && <span class="muted"> · {p.data.date ?? p.data.year}</span>}
             <div class="muted">{p.data.description}</div>
           </div>
-          {p.data.thumbnail && (
-            <a href={`/projects/${p.id}/`} class="thumb" tabindex="-1" aria-hidden="true">
-              <img src={p.data.thumbnail} alt="" loading="lazy" decoding="async" />
+          {thumbs[i] && (
+            <a
+              href={`/projects/${p.id}/`}
+              class="thumb blur-in"
+              tabindex="-1"
+              aria-hidden="true"
+              style={thumbs[i].background && `--blur:${thumbs[i].background}`}
+            >
+              <img
+                src={thumbs[i].src}
+                width={thumbs[i].width}
+                height={thumbs[i].height}
+                alt=""
+                loading="lazy"
+                decoding="async"
+                onload="this.classList.add('loaded')"
+              />
             </a>
           )}
         </li>
@@ -40,5 +56,6 @@ const projects = (await getCollection('projects', (p) => !p.data.draft)).sort(
 <style>
   .projects { list-style: none; padding: 0; display: grid; gap: 1.1rem; }
   .has-thumb { display: grid; grid-template-columns: 1fr auto; gap: 1rem; align-items: start; }
-  .thumb img { display: block; height: 6rem; width: auto; border-radius: 4px; }
+  .thumb { display: block; border-radius: 4px; overflow: hidden; }
+  .thumb img { display: block; height: 6rem; width: auto; }
 </style>

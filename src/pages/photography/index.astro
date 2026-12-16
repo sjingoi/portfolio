@@ -47,7 +47,7 @@ const layouts = [
                 title={p.data.title}
                 class="blur-in"
                 style={[
-                  p.r.background && `background-image:${p.r.background}`,
+                  p.r.background && `--blur:${p.r.background}`,
                   p.r.width && p.r.height && `aspect-ratio:${p.r.width}/${p.r.height}`,
                 ]
                   .filter(Boolean)

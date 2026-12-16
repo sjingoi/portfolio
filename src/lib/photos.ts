@@ -1,6 +1,7 @@
 import { getCollection } from 'astro:content';
 import { PHOTOS_BASE_URL } from '../config';
 import metaJson from '../content/photos.meta.json';
+import { blurBackground } from './blur';
 
 interface GeneratedMeta {
   hdr: boolean;
@@ -18,17 +19,6 @@ interface GeneratedMeta {
 const meta = metaJson as Record<string, GeneratedMeta>;
 
 const url = (p: string) => (/^https?:\/\//.test(p) ? p : `${PHOTOS_BASE_URL}/${p.replace(/^\//, '')}`);
-
-/** Blurred, scaled-up version of the tiny placeholder, usable as a CSS background. */
-function blurBackground(dataUri: string, w: number, h: number) {
-  const vh = Math.round((100 * h) / w);
-  const svg =
-    `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 ${vh}' preserveAspectRatio='none'>` +
-    `<filter id='b' color-interpolation-filters='sRGB'><feGaussianBlur stdDeviation='3'/>` +
-    `<feComponentTransfer><feFuncA type='discrete' tableValues='1 1'/></feComponentTransfer></filter>` +
-    `<image width='100' height='${vh}' preserveAspectRatio='none' filter='url(#b)' href='${dataUri}'/></svg>`;
-  return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
-}
 
 export interface PhotoEntry {
   src: string;
