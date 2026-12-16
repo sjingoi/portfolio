@@ -1,0 +1,171 @@
+#!/usr/bin/env node
+/**
+ * Process photo exports for the site.
+ *
+ *   npm run photos           process photos/*.jpg -> public/photos/, update metadata + photos.yaml
+ *   npm run photos:upload    same, then upload new files to the R2 bucket (needs R2_BUCKET + `wrangler login`)
+ *
+ * For each JPEG in photos/ this writes, keeping the HDR gain map:
+ *   public/photos/thumbs/<name>.<hash>.jpg   grid thumbnail, short edge 800px
+ *   public/photos/large/<name>.<hash>.jpg    photo page image, long edge 2560px
+ *   public/photos/full/<name>.<hash>.jpg     untouched original ("full resolution" link)
+ * and records size + a tiny blurred placeholder in src/content/photos.meta.json (commit that file).
+ *
+ * File names contain a content hash, so files can be cached forever and re-exports just get a new name.
+ */
+import { createHash } from 'node:crypto';
+import { execFileSync } from 'node:child_process';
+import { copyFile, mkdir, readdir, readFile, rm, writeFile, appendFile } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
+import path from 'node:path';
+import sharp from 'sharp';
+import { parse } from 'yaml';
+
+const ROOT = path.resolve(import.meta.dirname, '..');
+const INPUT_DIR = path.join(ROOT, 'photos');
+const OUT_DIR = path.join(ROOT, 'public/photos');
+const META_FILE = path.join(ROOT, 'src/content/photos.meta.json');
+const YAML_FILE = path.join(ROOT, 'src/content/photos.yaml');
+
+const THUMB_SHORT_EDGE = 800;
+const LARGE_LONG_EDGE = 2560;
+const QUALITY = { thumb: 80, large: 88 };
+
+const upload = process.argv.includes('--upload');
+const force = process.argv.includes('--force');
+
+const slugify = (s) =>
+  s.toLowerCase().normalize('NFKD').replace(/[^\w\s-]/g, '').trim().replace(/[\s_]+/g, '-').replace(/-+/g, '-');
+
+async function readJson(file, fallback) {
+  try {
+    return JSON.parse(await readFile(file, 'utf8'));
+  } catch {
+    return fallback;
+  }
+}
+
+async function processPhoto(file, hash) {
+  const input = path.join(INPUT_DIR, file);
+  const base = `${slugify(path.parse(file).name)}.${hash}.jpg`;
+  const out = { thumb: `thumbs/${base}`, large: `large/${base}`, full: `full/${base}` };
+
+  const meta = await sharp(input).metadata();
+  const hdr = Boolean(meta.gainMap);
+  // EXIF orientation 5-8 means the image is stored rotated 90°.
+  const rotated = (meta.orientation ?? 1) >= 5;
+  const width = rotated ? meta.height : meta.width;
+  const height = rotated ? meta.width : meta.height;
+
+  // keepGainMap(): resize the SDR base image and its gain map together, so the result is still HDR.
+  const pipeline = () => (hdr ? sharp(input).keepGainMap() : sharp(input)).rotate();
+
+  await pipeline()
+    .resize({ width: THUMB_SHORT_EDGE, height: THUMB_SHORT_EDGE, fit: 'outside', withoutEnlargement: true })
+    .jpeg({ quality: QUALITY.thumb, mozjpeg: !hdr })
+    .toFile(path.join(OUT_DIR, out.thumb));
+
+  const large = await pipeline()
+    .resize({ width: LARGE_LONG_EDGE, height: LARGE_LONG_EDGE, fit: 'inside', withoutEnlargement: true })
+    .jpeg({ quality: QUALITY.large, mozjpeg: !hdr })
+    .toFile(path.join(OUT_DIR, out.large));
+
+  await copyFile(input, path.join(OUT_DIR, out.full));
+
+  // ~20px wide WebP shown blurred while the real image loads.
+  const tiny = await sharp(input).rotate().resize({ width: 20, height: 20, fit: 'inside' }).webp({ quality: 40 }).toBuffer();
+  const placeholder = `data:image/webp;base64,${tiny.toString('base64')}`;
+
+  return { hash, hdr, width, height, largeWidth: large.width, largeHeight: large.height, ...out, placeholder };
+}
+
+function r2Put(bucket, key, file) {
+  execFileSync(
+    'npx',
+    [
+      'wrangler', 'r2', 'object', 'put', `${bucket}/${key}`, '--remote',
+      '--file', file,
+      '--content-type', 'image/jpeg',
+      '--cache-control', 'public, max-age=31536000, immutable',
+    ],
+    { stdio: ['ignore', 'ignore', 'inherit'] },
+  );
+}
+
+async function main() {
+  if (!existsSync(INPUT_DIR)) {
+    await mkdir(INPUT_DIR);
+    console.log('Created photos/. Put your gain-map JPEG exports there and run this again.');
+    return;
+  }
+  for (const d of ['thumbs', 'large', 'full']) await mkdir(path.join(OUT_DIR, d), { recursive: true });
+
+  const files = (await readdir(INPUT_DIR)).filter((f) => /\.jpe?g$/i.test(f)).sort();
+  const oldMeta = await readJson(META_FILE, {});
+  const meta = {};
+
+  for (const file of files) {
+    const buf = await readFile(path.join(INPUT_DIR, file));
+    const hash = createHash('sha256').update(buf).digest('hex').slice(0, 8);
+    const prev = oldMeta[file];
+    const outputsExist = prev && ['thumb', 'large', 'full'].every((k) => existsSync(path.join(OUT_DIR, prev[k])));
+    if (!force && prev?.hash === hash && outputsExist) {
+      meta[file] = prev;
+      continue;
+    }
+    const t0 = Date.now();
+    meta[file] = { ...(await processPhoto(file, hash)), uploaded: false };
+    const m = meta[file];
+    console.log(`processed ${file} (${m.width}x${m.height}${m.hdr ? ', HDR' : ', no gain map: SDR only'}) in ${Date.now() - t0}ms`);
+  }
+
+  // Remove generated files that no longer belong to any photo.
+  const keep = new Set(Object.values(meta).flatMap((m) => [m.thumb, m.large, m.full]));
+  for (const d of ['thumbs', 'large', 'full']) {
+    for (const f of await readdir(path.join(OUT_DIR, d))) {
+      if (!keep.has(`${d}/${f}`)) await rm(path.join(OUT_DIR, d, f));
+    }
+  }
+
+  // Add new photos to photos.yaml so they show up; titles etc. are filled in by hand.
+  const yamlText = existsSync(YAML_FILE) ? await readFile(YAML_FILE, 'utf8') : '';
+  const entries = parse(yamlText) ?? [];
+  const listed = new Set(entries.map((e) => e.src));
+  const ids = new Set(entries.map((e) => e.id));
+  const added = [];
+  for (const file of files) {
+    if (listed.has(file)) continue;
+    let id = slugify(path.parse(file).name);
+    while (ids.has(id)) id += '-2';
+    ids.add(id);
+    added.push(`\n- id: ${id}\n  src: ${file}\n  title: ''\n`);
+  }
+  if (added.length) {
+    await appendFile(YAML_FILE, added.join(''));
+    console.log(`added ${added.length} new photo(s) to src/content/photos.yaml (fill in titles there)`);
+  }
+  for (const e of entries) {
+    if (!/^https?:\/\//.test(e.src) && !meta[e.src]) console.warn(`warning: photos.yaml entry "${e.id}" points at ${e.src}, which isn't in photos/`);
+  }
+
+  if (upload) {
+    const bucket = process.env.R2_BUCKET;
+    if (!bucket) throw new Error('Set R2_BUCKET (e.g. in .env) to upload.');
+    for (const [file, m] of Object.entries(meta)) {
+      if (m.uploaded && !force) continue;
+      console.log(`uploading ${file} -> ${bucket}`);
+      for (const k of ['thumb', 'large', 'full']) r2Put(bucket, m[k], path.join(OUT_DIR, m[k]));
+      m.uploaded = true;
+      await writeFile(META_FILE, JSON.stringify(meta, null, 2) + '\n'); // save progress as we go
+    }
+  }
+
+  await writeFile(META_FILE, JSON.stringify(meta, null, 2) + '\n');
+  const pending = Object.values(meta).filter((m) => !m.uploaded).length;
+  console.log(`${files.length} photo(s) ready.${pending ? ` ${pending} not uploaded yet: run npm run photos:upload` : ''}`);
+}
+
+main().catch((e) => {
+  console.error(e.message ?? e);
+  process.exit(1);
+});

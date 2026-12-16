@@ -46,20 +46,18 @@ const isActive = (href: string) =>
 
 <style is:global>
   :root {
-    --bg: #fafaf9;
-    --fg: #1c1917;
-    --muted: #78716c;
-    --link: #1d4ed8;
-    --rule: #e7e5e4;
+    --bg: #ffffff;
+    --fg: #1a1a1a;
+    --muted: #707070;
+    --rule: #e6e6e6;
     color-scheme: light dark;
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --bg: #111111;
-      --fg: #e7e5e4;
-      --muted: #8a8580;
-      --link: #93b4ff;
-      --rule: #262626;
+      --bg: #161616;
+      --fg: #ededed;
+      --muted: #8f8f8f;
+      --rule: #2a2a2a;
     }
   }
   *, *::before, *::after { box-sizing: border-box; }
@@ -72,14 +70,21 @@ const isActive = (href: string) =>
   body > header, body > main { max-width: 42rem; margin-inline: auto; }
   body.wide > main { max-width: 72rem; }
   .narrow { max-width: 42rem; margin-inline: auto; }
-  a { color: var(--link); text-underline-offset: 0.2em; }
-  a:hover { text-decoration-thickness: 2px; }
+  a { color: var(--fg); text-underline-offset: 0.2em; text-decoration-color: var(--muted); }
+  a:hover { text-decoration-color: var(--fg); }
   h1, h2, h3 { line-height: 1.25; font-weight: 600; }
   h1 { font-size: 1.5rem; }
   h2 { font-size: 1.15rem; margin-top: 2.5rem; }
   .muted { color: var(--muted); }
   code { font: 0.9em ui-monospace, SFMono-Regular, Menlo, monospace; }
   img { max-width: 100%; height: auto; }
+
+  /* Photos: blurred placeholder behind the image, image fades in once loaded (only if JS runs). */
+  .blur-in { background-color: var(--rule); background-size: cover; background-position: center; }
+  @media (scripting: enabled) {
+    .blur-in img { opacity: 0; transition: opacity 0.4s ease; }
+    .blur-in img.loaded { opacity: 1; }
+  }
 </style>
 
 <style>

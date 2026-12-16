@@ -1,19 +1,11 @@
-# Photos shown on /photography, in this order.
+# Photos shown on /photography, in this order (reorder freely).
 #
-# 1. Export as JPEG with an HDR gain map ("Ultra HDR"; in Lightroom: HDR output on, JPEG, "Maximize compatibility").
-# 2. Upload the file to the R2 bucket (see README), or drop it into public/photos/ for local testing.
-# 3. Add an entry below. Only `id` and `src` are required.
+# Workflow:
+#   1. Export full-size JPEGs with an HDR gain map into photos/ (gitignored).
+#   2. npm run photos:upload   -> makes thumbnails, uploads to R2, adds new entries below.
+#   3. Fill in titles etc. here, commit, push.
 #
-# - id:        URL slug, must be unique  -> /photography/<id>/
-#   src:       filename in the bucket, or a full https:// URL
-#   thumb:     optional smaller version for the grid (strongly recommended, saves bandwidth)
-#   title, caption, alt, location: text
-#   date:      2025-08-14
-#   width, height: pixel size, optional but prevents layout jump
-
-- id: sample
-  src: sample.jpg
-  title: Sample photo
-  caption: Placeholder. Replace with your own photos.
-  width: 1600
-  height: 1067
+# - id:        URL slug, unique -> /photography/<id>/
+#   src:       file name in photos/ (or a full https:// URL)
+#   title, caption, alt, location: optional text
+#   date:      optional, e.g. 2025-08-14

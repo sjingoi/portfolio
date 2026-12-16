@@ -22,3 +22,6 @@ pnpm-debug.log*
 
 # jetbrains setting folder
 .idea/
+
+# photo exports (originals) - processed by npm run photos, stored in R2
+photos/
