@@ -1,7 +1,8 @@
 {
-  "20241005-DSC02361-2.jpg": {
+  "20241005-DSC02361-2.jpeg": {
     "hash": "c3f98b32",
     "hdr": false,
+    "takenAt": "2024-10-05T20:51:46-04:00",
     "width": 3033,
     "height": 4550,
     "largeWidth": 1706,
@@ -10,8 +11,7 @@
     "large": "large/20241005-dsc02361-2.c3f98b32.jpg",
     "full": "full/20241005-dsc02361-2.c3f98b32.jpg",
     "placeholder": "data:image/webp;base64,UklGRmgAAABXRUJQVlA4IFwAAADQAwCdASoNABQAPu1mq04ppaQiMAgBMB2JQBOmUABpwYBv+2jjbOQA/u7ZTgJcyy/fFViYQSJWFodrniHY0gDMRsujofjsNre/8RQtkN9b5vPxtckwV/yUjSWgAA==",
-    "uploaded": true,
-    "takenAt": "2024-10-05T20:51:46-04:00"
+    "uploaded": true
   },
   "DSC02897.JPG": {
     "hash": "595235d0",
