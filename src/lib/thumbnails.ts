@@ -1,4 +1,5 @@
 import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import sharp from 'sharp';
 import { blurBackground } from './blur';
 
@@ -18,7 +19,7 @@ async function load(src: string): Promise<Buffer> {
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     return Buffer.from(await res.arrayBuffer());
   }
-  return readFile(new URL(`../../public/${src.replace(/^\//, '')}`, import.meta.url));
+  return readFile(join(process.cwd(), 'public', src));
 }
 
 async function build(src: string): Promise<Thumbnail> {

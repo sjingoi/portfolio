@@ -1,8 +1,8 @@
 ---
 title: Scalable Memory Allocator
-description: C implementation of the Hoard Memory Allocator, which scales over mutliples threads. CSC469 Assignment 2
+description: C implementation of the Hoard Memory Allocator, which scales over multiple threads. CSC469 Assignment 2
 tags: [C, Concurrency, Cache Optimization]
-order: 2
+order: 4
 date: March 2026
 thumbnail: https://images.jingoi.com/scalable-memory-allocator/cache-scratch.png
 ---

@@ -9,8 +9,11 @@ export const SITE = {
  * Where photo files are served from. Paths produced by `npm run photos` (thumbs/…, large/…, full/…)
  * are resolved against this.
  *
- * - Local dev: leave unset, files are served from public/photos/ (gitignored).
- * - Production: set PUBLIC_PHOTOS_URL in the Cloudflare Pages build env to the R2 bucket's public URL,
- *   e.g. PUBLIC_PHOTOS_URL=https://photos.jingoi.com
+ * - `astro dev`: files are served from public/photos/ (gitignored).
+ * - Builds: the R2 bucket's public URL. public/photos/ is never deployed (see public/.assetsignore), so a build
+ *   pointing at /photos would show 404s, and photos would stay stuck on their blurred placeholder.
+ * Set PUBLIC_PHOTOS_URL to override either.
  */
-export const PHOTOS_BASE_URL = (import.meta.env.PUBLIC_PHOTOS_URL ?? '/photos').replace(/\/$/, '');
+export const PHOTOS_BASE_URL = (
+  import.meta.env.PUBLIC_PHOTOS_URL ?? (import.meta.env.DEV ? '/photos' : 'https://photos.jingoi.com')
+).replace(/\/$/, '');
