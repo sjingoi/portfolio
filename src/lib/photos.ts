@@ -7,6 +7,17 @@ interface GeneratedMeta {
   hdr: boolean;
   /** EXIF capture time (ISO 8601), or null if the photo has none. */
   takenAt?: string | null;
+  /** EXIF camera settings, or null if the photo has none. exposureTime is in seconds. */
+  camera?: {
+    make?: string;
+    model?: string;
+    lens?: string;
+    focalLength?: number;
+    focalLength35?: number;
+    fNumber?: number;
+    exposureTime?: number;
+    iso?: number;
+  } | null;
   width: number;
   height: number;
   largeWidth: number;
@@ -53,6 +64,53 @@ export function resolvePhoto(p: PhotoEntry) {
     background: blurBackground(m.placeholder, m.width, m.height),
     hdr: m.hdr,
   };
+}
+
+const titleCase = (s: string) => s.toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase());
+const roman = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX'];
+
+/** "SONY" + "ILCE-7M3" -> "Sony α7 III". Model names that already include the make are kept as is. */
+function cameraName(make?: string, model?: string) {
+  if (!model) return make && titleCase(make);
+  if (/^sony$/i.test(make ?? '')) model = model.replace(/^ILCE-/, 'α').replace(/M(\d)$/, (_, n) => ` ${roman[+n]}`);
+  if (!make || model.toLowerCase().startsWith(make.toLowerCase().split(' ')[0])) return model;
+  return `${titleCase(make)} ${model}`;
+}
+
+/** 1/250 s for fast shutter speeds, 2.5 s for long exposures. */
+function shutterSpeed(t: number) {
+  return t >= 0.3 ? `${+t.toFixed(1)} s` : `1/${Math.round(1 / t)} s`;
+}
+
+/**
+ * Text shown under a photo: the capture date (no time), the camera and lens, and the exposure settings.
+ * Each is undefined when the photo has no such data.
+ */
+export function photoDetails(p: { src: string; date?: Date }) {
+  const m = meta[p.src];
+  // Use the date as written in EXIF (local time where the photo was taken), not converted to UTC.
+  const day = m?.takenAt?.slice(0, 10) ?? p.date?.toISOString().slice(0, 10);
+  const date = day
+    ? new Date(`${day}T00:00:00Z`).toLocaleDateString('en-CA', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' })
+    : undefined;
+
+  const c = m?.camera;
+  if (!c) return { date, gear: undefined, settings: undefined };
+  const gear = [cameraName(c.make, c.model), c.lens].filter(Boolean).join(' · ') || undefined;
+  const focal =
+    c.focalLength &&
+    `${+c.focalLength.toFixed(1)} mm` +
+      (c.focalLength35 && Math.round(c.focalLength35) !== Math.round(c.focalLength) ? ` (${c.focalLength35} mm equiv.)` : '');
+  const settings =
+    [
+      focal,
+      c.fNumber && `ƒ/${+c.fNumber.toFixed(1)}`,
+      c.exposureTime && shutterSpeed(c.exposureTime),
+      c.iso && `ISO ${c.iso}`,
+    ]
+      .filter(Boolean)
+      .join(' · ') || undefined;
+  return { date, gear, settings };
 }
 
 /** When a photo was taken: EXIF capture time, else the yaml `date`. */

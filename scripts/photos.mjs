@@ -46,39 +46,72 @@ async function readJson(file, fallback) {
 }
 
 /**
- * When the photo was taken, from EXIF DateTimeOriginal (+ OffsetTimeOriginal if present),
- * as an ISO 8601 string like 2024-10-05T20:51:46-04:00. Undefined if the photo has no such tag.
+ * Read what the site shows from a photo's EXIF block:
+ *   takenAt  capture time from DateTimeOriginal (+ OffsetTimeOriginal if present), as an ISO 8601
+ *            string like 2024-10-05T20:51:46-04:00
+ *   camera   { make, model, lens, focalLength, focalLength35, fNumber, exposureTime, iso }, numbers as
+ *            numbers (exposureTime in seconds); fields the photo doesn't have are left out
+ * Both are null when the photo has no such data.
  */
-function exifTakenAt(exif) {
-  if (!exif) return undefined;
+function readExif(exif) {
+  const none = { takenAt: null, camera: null };
+  if (!exif) return none;
   // sharp gives the APP1 payload: "Exif\0\0" followed by a TIFF structure.
   const t = exif.subarray(exif.indexOf('Exif\0\0', 0, 'latin1') + 6);
-  if (t.length < 8) return undefined;
+  if (t.length < 8) return none;
   const le = t.toString('latin1', 0, 2) === 'II';
   const u16 = (o) => (le ? t.readUInt16LE(o) : t.readUInt16BE(o));
   const u32 = (o) => (le ? t.readUInt32LE(o) : t.readUInt32BE(o));
+  // Bytes per value for each TIFF type: BYTE, ASCII, SHORT, LONG, RATIONAL, SBYTE, UNDEFINED, SSHORT, SLONG, SRATIONAL.
+  const SIZE = { 1: 1, 2: 1, 3: 2, 4: 4, 5: 8, 6: 1, 7: 1, 8: 2, 9: 4, 10: 8 };
   const tags = (ifd) => {
     const out = {};
     if (ifd + 2 > t.length) return out;
     for (let i = 0, n = u16(ifd); i < n; i++) {
       const e = ifd + 2 + i * 12;
       if (e + 12 > t.length) break;
+      const type = u16(e + 2);
       const count = u32(e + 4);
-      const valueAt = count <= 4 ? e + 8 : u32(e + 8);
-      out[u16(e)] = { valueAt, ascii: () => t.toString('latin1', valueAt, valueAt + count).replace(/\0+$/, '') };
+      const valueAt = count * (SIZE[type] ?? 1) <= 4 ? e + 8 : u32(e + 8);
+      out[u16(e)] = {
+        valueAt,
+        ascii: () => t.toString('latin1', valueAt, valueAt + count).replace(/\0+$/, '').trim() || undefined,
+        number: () => {
+          if (type === 3) return u16(valueAt);
+          if (type === 4) return u32(valueAt);
+          if (type === 5) {
+            const den = u32(valueAt + 4);
+            return den ? u32(valueAt) / den : undefined;
+          }
+          return undefined;
+        },
+      };
     }
     return out;
   };
   try {
-    const exifIfd = tags(u32(4))[0x8769];
-    if (!exifIfd) return undefined;
-    const sub = tags(u32(exifIfd.valueAt));
-    const m = sub[0x9003]?.ascii().match(/^(\d{4}):(\d\d):(\d\d) (\d\d:\d\d:\d\d)/);
-    if (!m) return undefined;
-    const offset = sub[0x9011]?.ascii().match(/^[+-]\d\d:\d\d$/)?.[0] ?? '';
-    return `${m[1]}-${m[2]}-${m[3]}T${m[4]}${offset}`;
+    const ifd0 = tags(u32(4));
+    const sub = ifd0[0x8769] ? tags(u32(ifd0[0x8769].valueAt)) : {};
+
+    const m = sub[0x9003]?.ascii()?.match(/^(\d{4}):(\d\d):(\d\d) (\d\d:\d\d:\d\d)/);
+    const offset = sub[0x9011]?.ascii()?.match(/^[+-]\d\d:\d\d$/)?.[0] ?? '';
+    const takenAt = m ? `${m[1]}-${m[2]}-${m[3]}T${m[4]}${offset}` : null;
+
+    const camera = Object.fromEntries(
+      Object.entries({
+        make: ifd0[0x010f]?.ascii(),
+        model: ifd0[0x0110]?.ascii(),
+        lens: sub[0xa434]?.ascii(),
+        focalLength: sub[0x920a]?.number(),
+        focalLength35: sub[0xa405]?.number() || undefined,
+        fNumber: sub[0x829d]?.number(),
+        exposureTime: sub[0x829a]?.number(),
+        iso: sub[0x8827]?.number(),
+      }).filter(([, v]) => v !== undefined && !Number.isNaN(v)),
+    );
+    return { takenAt, camera: Object.keys(camera).length ? camera : null };
   } catch {
-    return undefined;
+    return none;
   }
 }
 
@@ -89,7 +122,7 @@ async function processPhoto(file, hash) {
 
   const meta = await sharp(input).metadata();
   const hdr = Boolean(meta.gainMap);
-  const takenAt = exifTakenAt(meta.exif) ?? null;
+  const { takenAt, camera } = readExif(meta.exif);
   // EXIF orientation 5-8 means the image is stored rotated 90°.
   const rotated = (meta.orientation ?? 1) >= 5;
   const width = rotated ? meta.height : meta.width;
@@ -114,7 +147,7 @@ async function processPhoto(file, hash) {
   const tiny = await sharp(input).rotate().resize({ width: 20, height: 20, fit: 'inside' }).webp({ quality: 40 }).toBuffer();
   const placeholder = `data:image/webp;base64,${tiny.toString('base64')}`;
 
-  return { hash, hdr, takenAt, width, height, largeWidth: large.width, largeHeight: large.height, ...out, placeholder };
+  return { hash, hdr, takenAt, camera, width, height, largeWidth: large.width, largeHeight: large.height, ...out, placeholder };
 }
 
 function r2Put(bucket, key, file) {
@@ -152,8 +185,8 @@ async function main() {
     const prev = oldMeta[file];
     const outputsExist = prev && ['thumb', 'large', 'full'].every((k) => existsSync(path.join(OUT_DIR, prev[k])));
     if (!force && prev?.hash === hash && outputsExist) {
-      // Entries from before takenAt was recorded: fill it in without reprocessing.
-      meta[file] = 'takenAt' in prev ? prev : { ...prev, takenAt: exifTakenAt((await sharp(buf).metadata()).exif) ?? null };
+      // Entries from before EXIF data was recorded: fill it in without reprocessing.
+      meta[file] = 'camera' in prev ? prev : { ...prev, ...readExif((await sharp(buf).metadata()).exif) };
       continue;
     }
     const t0 = Date.now();

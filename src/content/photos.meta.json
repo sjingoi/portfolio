@@ -11,7 +11,17 @@
     "large": "large/20241005-dsc02361-2.c3f98b32.jpg",
     "full": "full/20241005-dsc02361-2.c3f98b32.jpg",
     "placeholder": "data:image/webp;base64,UklGRmgAAABXRUJQVlA4IFwAAADQAwCdASoNABQAPu1mq04ppaQiMAgBMB2JQBOmUABpwYBv+2jjbOQA/u7ZTgJcyy/fFViYQSJWFodrniHY0gDMRsujofjsNre/8RQtkN9b5vPxtckwV/yUjSWgAA==",
-    "uploaded": true
+    "uploaded": true,
+    "camera": {
+      "make": "SONY",
+      "model": "ILCE-6400",
+      "lens": "18-50mm F2.8 DC DN | Contemporary 021",
+      "focalLength": 18.8,
+      "focalLength35": 28,
+      "fNumber": 2.8,
+      "exposureTime": 20,
+      "iso": 800
+    }
   },
   "DSC02897.JPG": {
     "hash": "595235d0",
@@ -25,7 +35,17 @@
     "large": "large/dsc02897.595235d0.jpg",
     "full": "full/dsc02897.595235d0.jpg",
     "placeholder": "data:image/webp;base64,UklGRngAAABXRUJQVlA4IGwAAADQAwCdASoUAA0APu1iqk2ppaQiMAgBMB2JbACsACHXHUJVEvm4gLAA/vLcs+uDgwgUZ4960Y1/l/SAwBWSyBm5JHWU51mX968IQxpd8htaPqQ1m4brqDZGy0wx7Rth8vPkUn83xFSCuOm4AAA=",
-    "uploaded": true
+    "uploaded": true,
+    "camera": {
+      "make": "SONY",
+      "model": "ILCE-6400",
+      "lens": "18-50mm F2.8 DC DN | Contemporary 021",
+      "focalLength": 18,
+      "focalLength35": 27,
+      "fNumber": 2.8,
+      "exposureTime": 8,
+      "iso": 800
+    }
   },
   "DSC02966.JPG": {
     "hash": "81ab2be6",
@@ -39,7 +59,17 @@
     "large": "large/dsc02966.81ab2be6.jpg",
     "full": "full/dsc02966.81ab2be6.jpg",
     "placeholder": "data:image/webp;base64,UklGRnYAAABXRUJQVlA4IGoAAADQAwCdASoUAA0APu1iqU2ppaQiMAgBMB2JZgC7AB6GIo7F59wq3QAA/uYIX+HJtQ0I63ZCpgR50Yl8SljeKVklS0uBc5YpBPw6aZSSal7eLoP17ZYJtuG//V7vjKHjhNkd27+I9G+iLQAA",
-    "uploaded": true
+    "uploaded": true,
+    "camera": {
+      "make": "SONY",
+      "model": "ILCE-6400",
+      "lens": "18-50mm F2.8 DC DN | Contemporary 021",
+      "focalLength": 18,
+      "focalLength35": 27,
+      "fNumber": 2.8,
+      "exposureTime": 8,
+      "iso": 800
+    }
   },
   "DSC03329.JPG": {
     "hash": "025dd9bf",
@@ -53,7 +83,17 @@
     "large": "large/dsc03329.025dd9bf.jpg",
     "full": "full/dsc03329.025dd9bf.jpg",
     "placeholder": "data:image/webp;base64,UklGRlQAAABXRUJQVlA4IEgAAACQAwCdASoUAA0APu1iqk2ppaQiMAgBMB2JZV/2UI8TjcNLMU7gAP7vDTJPlcEVRBsqY+GS9/eykhjXzF6wRIBhJjWkVYvR4AA=",
-    "uploaded": true
+    "uploaded": true,
+    "camera": {
+      "make": "SONY",
+      "model": "ILCE-6400",
+      "lens": "18-50mm F2.8 DC DN | Contemporary 021",
+      "focalLength": 18,
+      "focalLength35": 27,
+      "fNumber": 2.8,
+      "exposureTime": 20,
+      "iso": 800
+    }
   },
   "DSC04165.JPG": {
     "hash": "8d4ed98b",
@@ -67,7 +107,17 @@
     "large": "large/dsc04165.8d4ed98b.jpg",
     "full": "full/dsc04165.8d4ed98b.jpg",
     "placeholder": "data:image/webp;base64,UklGRnQAAABXRUJQVlA4IGgAAACwAwCdASoUAA0APu1iqU2ppaOiMAgBMB2JYwC06CEfwY0lnACegAD+mAl0gTiYazldu5IftlB5rNgUx3bNL8+BPdoOEzcUzjj5k4ERyhRn7ikF12XktkqPkiNdMEuLtjr/R9PSCHAAAA==",
-    "uploaded": true
+    "uploaded": true,
+    "camera": {
+      "make": "SONY",
+      "model": "ILCE-6400",
+      "lens": "18-50mm F2.8 DC DN | Contemporary 021",
+      "focalLength": 18,
+      "focalLength35": 27,
+      "fNumber": 4.5,
+      "exposureTime": 0.00025,
+      "iso": 100
+    }
   },
   "DSC06746.JPG": {
     "hash": "90438edd",
@@ -81,7 +131,17 @@
     "full": "full/dsc06746.90438edd.jpg",
     "placeholder": "data:image/webp;base64,UklGRmIAAABXRUJQVlA4IFYAAAAQBACdASoNABQAPu1kqk2ppaQiMAgBMB2JZwDCgCHhv3PdwJ/KY27ewAD+71970U8m5UZ2G3gbo3XqK4UPB+PpmX3R/toNX1BuKM+DOeOKwHdRlAIAAA==",
     "uploaded": true,
-    "takenAt": "2025-08-23T23:30:23-04:00"
+    "takenAt": "2025-08-23T23:30:23-04:00",
+    "camera": {
+      "make": "SONY",
+      "model": "ILCE-6400",
+      "lens": "18-50mm F2.8 DC DN | Contemporary 021",
+      "focalLength": 18,
+      "focalLength35": 27,
+      "fNumber": 2.8,
+      "exposureTime": 20,
+      "iso": 1000
+    }
   },
   "DSC07303.JPG": {
     "hash": "30d5dcaf",
@@ -95,7 +155,17 @@
     "full": "full/dsc07303.30d5dcaf.jpg",
     "placeholder": "data:image/webp;base64,UklGRn4AAABXRUJQVlA4IHIAAABQBACdASoNABQAPu1iqU2ppaQiMAgBMB2JagCdMoMrZDwgKVFkLDwzNbnAAP1Qlj3cj8sNz/KokbGf5e7W7OmOPdIYF/6aQkcb+gJzQD5QSSFNr276qugpXsjdzY/60CJDBABXvLON/aGcGo9DSC2+aAA=",
     "uploaded": true,
-    "takenAt": "2025-12-09T08:26:32-05:00"
+    "takenAt": "2025-12-09T08:26:32-05:00",
+    "camera": {
+      "make": "SONY",
+      "model": "ILCE-6400",
+      "lens": "18-50mm F2.8 DC DN | Contemporary 021",
+      "focalLength": 18,
+      "focalLength35": 27,
+      "fNumber": 2.8,
+      "exposureTime": 0.005,
+      "iso": 100
+    }
   },
   "DSC08063.JPG": {
     "hash": "e88cede1",
@@ -109,7 +179,17 @@
     "full": "full/dsc08063.e88cede1.jpg",
     "placeholder": "data:image/webp;base64,UklGRmAAAABXRUJQVlA4IFQAAADQAwCdASoLABQAPu1iqU2ppaOiMAgBMB2JaACdAGlW3+gOev/NRAAA/vzJXA/urcopRP3BXvfE5ZboR4VOaD+N807w2b+OaavE+d8g8F09+wExIAA=",
     "uploaded": true,
-    "takenAt": "2026-04-22T00:26:43-05:00"
+    "takenAt": "2026-04-22T00:26:43-05:00",
+    "camera": {
+      "make": "SONY",
+      "model": "ILCE-6400",
+      "lens": "18-50mm F2.8 DC DN | Contemporary 021",
+      "focalLength": 18,
+      "focalLength35": 27,
+      "fNumber": 2.8,
+      "exposureTime": 15,
+      "iso": 3200
+    }
   },
   "DSC08074.JPG": {
     "hash": "b5d6d548",
@@ -123,7 +203,17 @@
     "full": "full/dsc08074.b5d6d548.jpg",
     "placeholder": "data:image/webp;base64,UklGRloAAABXRUJQVlA4IE4AAACwAwCdASoLABQAPu1iqU2ppaOiMAgBMB2JQBOmUAFI2sGWb6MQsAD++3jZnJ0ft08o03PXTeexaFGxvh5hx7w41ln8gLfK0OqBY+I/AAA=",
     "uploaded": true,
-    "takenAt": "2026-04-22T00:30:41-05:00"
+    "takenAt": "2026-04-22T00:30:41-05:00",
+    "camera": {
+      "make": "SONY",
+      "model": "ILCE-6400",
+      "lens": "18-50mm F2.8 DC DN | Contemporary 021",
+      "focalLength": 18,
+      "focalLength35": 27,
+      "fNumber": 2.8,
+      "exposureTime": 15,
+      "iso": 3200
+    }
   },
   "DSC08579.JPG": {
     "hash": "71ea878a",
@@ -137,7 +227,17 @@
     "large": "large/dsc08579.71ea878a.jpg",
     "full": "full/dsc08579.71ea878a.jpg",
     "placeholder": "data:image/webp;base64,UklGRmQAAABXRUJQVlA4IFgAAADwAwCdASoLABQAPu1iqU2ppaOiMAgBMB2JQBOgA3UJJvOTP6qJw5RAAP3wVPzGUzFH0Z//VhCFCL5VYz5rPYHfKFc/b+Ih2ZqLpnHkGHk9eDUIZUyxAAAA",
-    "uploaded": true
+    "uploaded": true,
+    "camera": {
+      "make": "SONY",
+      "model": "ILCE-6400",
+      "lens": "18-50mm F2.8 DC DN | Contemporary 021",
+      "focalLength": 50,
+      "focalLength35": 75,
+      "fNumber": 4,
+      "exposureTime": 0.000625,
+      "iso": 100
+    }
   },
   "DSC08591.JPG": {
     "hash": "70f6d4ca",
@@ -151,7 +251,17 @@
     "large": "large/dsc08591.70f6d4ca.jpg",
     "full": "full/dsc08591.70f6d4ca.jpg",
     "placeholder": "data:image/webp;base64,UklGRnIAAABXRUJQVlA4IGYAAADwAwCdASoLABQAPu1kq04ppaQiMAgBMB2JZgCdMoADVQyp6Jcy8Kc4AP7R//rI7H3vkKMfmJth1/dqBA2Jjrk8xKwalsE1Y7ZTKBOfX9csl1dMMdXIpncIra3Mb1SNvg9dVeYHXAA=",
-    "uploaded": true
+    "uploaded": true,
+    "camera": {
+      "make": "SONY",
+      "model": "ILCE-6400",
+      "lens": "18-50mm F2.8 DC DN | Contemporary 021",
+      "focalLength": 50,
+      "focalLength35": 75,
+      "fNumber": 4,
+      "exposureTime": 0.000625,
+      "iso": 100
+    }
   },
   "DSC09056.JPG": {
     "hash": "8126f9ae",
@@ -165,7 +275,17 @@
     "full": "full/dsc09056.8126f9ae.jpg",
     "placeholder": "data:image/webp;base64,UklGRl4AAABXRUJQVlA4IFIAAADQAwCdASoPABQAPu1kqU2ppaQiMAgBMB2JZwDCgCHekZBQEOWSwRAA/u6O7b8cU5U+xa/QzeflhY3NTIVh412m6J0wQeA70ctJ/NW8hkfxmgAA",
     "uploaded": true,
-    "takenAt": "2026-05-22T01:12:14-05:00"
+    "takenAt": "2026-05-22T01:12:14-05:00",
+    "camera": {
+      "make": "SONY",
+      "model": "ILCE-6400",
+      "lens": "18-50mm F2.8 DC DN | Contemporary 021",
+      "focalLength": 18,
+      "focalLength35": 27,
+      "fNumber": 2.8,
+      "exposureTime": 15,
+      "iso": 3200
+    }
   },
   "DSC09234.JPG": {
     "hash": "3c5ac7dd",
@@ -179,7 +299,17 @@
     "full": "full/dsc09234.3c5ac7dd.jpg",
     "placeholder": "data:image/webp;base64,UklGRnIAAABXRUJQVlA4IGYAAADwAwCdASoPABQAPu1iqk2ppaQiMAgBMB2JYwCdABuxTQKNI7ShF4HgAP7pQywUWHclZY5bNX0/pLSdO8be0ulXRavFcQt02uwOpFUw0a6/IxLv0qcVTEhq4aPExQMYd7bFdrp0AAA=",
     "uploaded": true,
-    "takenAt": "2026-09-03T23:15:30-05:00"
+    "takenAt": "2026-09-03T23:15:30-05:00",
+    "camera": {
+      "make": "SONY",
+      "model": "ILCE-6400",
+      "lens": "18-50mm F2.8 DC DN | Contemporary 021",
+      "focalLength": 18,
+      "focalLength35": 27,
+      "fNumber": 2.8,
+      "exposureTime": 15,
+      "iso": 6400
+    }
   },
   "DSC09255.JPG": {
     "hash": "90e56acd",
@@ -193,7 +323,17 @@
     "full": "full/dsc09255.90e56acd.jpg",
     "placeholder": "data:image/webp;base64,UklGRlQAAABXRUJQVlA4IEgAAADwAwCdASoPABQAPu1iqU2ppaOiMAgBMB2JZwAAUrZKwfayU/1z1HkAAP7sQ8rcjb+yGl8/0eSVzIlaYDO8RjRMDn2InyglPgA=",
     "uploaded": true,
-    "takenAt": "2026-09-04T21:55:06-05:00"
+    "takenAt": "2026-09-04T21:55:06-05:00",
+    "camera": {
+      "make": "SONY",
+      "model": "ILCE-6400",
+      "lens": "18-50mm F2.8 DC DN | Contemporary 021",
+      "focalLength": 18,
+      "focalLength35": 27,
+      "fNumber": 2.8,
+      "exposureTime": 15,
+      "iso": 6400
+    }
   },
   "IMG_0184.JPG": {
     "hash": "92470f17",
@@ -207,6 +347,16 @@
     "large": "large/img-0184.92470f17.jpg",
     "full": "full/img-0184.92470f17.jpg",
     "placeholder": "data:image/webp;base64,UklGRj4AAABXRUJQVlA4IDIAAAAwAwCdASoPABQAPu1iqU2ppaQiMAgBMB2JaQAAW+s8iv0AAP70GYDN/KNVwEhhWAAAAA==",
-    "uploaded": true
+    "uploaded": true,
+    "camera": {
+      "make": "SONY",
+      "model": "ILCE-6400",
+      "lens": "18-50mm F2.8 DC DN | Contemporary 021",
+      "focalLength": 50,
+      "focalLength35": 75,
+      "fNumber": 2.8,
+      "exposureTime": 2.5,
+      "iso": 200
+    }
   }
 }

@@ -1,7 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Comments from '../../components/Comments.astro';
-import { getPhotos, resolvePhoto } from '../../lib/photos';
+import { getPhotos, photoDetails, resolvePhoto } from '../../lib/photos';
 
 export async function getStaticPaths() {
   const photos = await getPhotos();
@@ -12,12 +12,10 @@ export async function getStaticPaths() {
 }
 
 const { photo, prev, next } = Astro.props;
-const { title, caption, alt, date, location } = photo.data;
+const { title, caption, alt, location } = photo.data;
 const r = resolvePhoto(photo.data);
-const meta = [
-  location,
-  date?.toLocaleDateString('en-CA', { year: 'numeric', month: 'long', timeZone: 'UTC' }),
-].filter(Boolean);
+const { date, gear, settings } = photoDetails(photo.data);
+const meta = [location, date].filter(Boolean);
 ---
 
 <Base title={title || 'Photo'} description={caption} wide>
@@ -47,6 +45,12 @@ const meta = [
       <span class="muted">
         {[...meta, ''].join(' · ')}<a href={r.full}>full resolution</a>
       </span>
+      {(gear || settings) && (
+        <span class="muted exif">
+          {gear && <span>{gear}</span>}
+          {settings && <span>{settings}</span>}
+        </span>
+      )}
     </figcaption>
   </figure>
 
@@ -75,4 +79,5 @@ const meta = [
   }
   figcaption { display: flex; flex-direction: column; gap: 0.25rem; margin-top: 1rem; }
   figcaption .muted a { color: inherit; }
+  .exif { display: flex; flex-wrap: wrap; column-gap: 1.5rem; font-size: 0.875em; }
 </style>
