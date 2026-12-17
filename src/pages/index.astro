@@ -24,7 +24,7 @@ const thumbs = await Promise.all(projects.map((p) => p.data.thumbnail && resolve
         <li class:list={{ 'has-thumb': p.data.thumbnail }}>
           <div>
             <a href={`/projects/${p.id}/`}>{p.data.title}</a>
-            {(p.data.date ?? p.data.year) && <span class="muted"> · {p.data.date ?? p.data.year}</span>}
+            {(p.data.date ?? p.data.year) && <span class="date muted"><span class="sep"> · </span>{p.data.date ?? p.data.year}</span>}
             <div class="muted">{p.data.description}</div>
           </div>
           {thumbs[i] && (
@@ -58,4 +58,8 @@ const thumbs = await Promise.all(projects.map((p) => p.data.thumbnail && resolve
   .has-thumb { display: grid; grid-template-columns: 1fr auto; gap: 1rem; align-items: start; }
   .thumb { display: block; border-radius: 4px; overflow: hidden; }
   .thumb img { display: block; height: 6rem; width: auto; }
+  @media (max-width: 40rem) {
+    .date { display: block; }
+    .sep { display: none; }
+  }
 </style>
