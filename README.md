@@ -90,12 +90,17 @@ stay in R2; delete them in the dashboard if you care.
 
 ## Deploying (Cloudflare Workers, static assets)
 
-The site deploys as a Worker that only serves the static `dist/` folder (see [wrangler.jsonc](wrangler.jsonc)),
-with no server code. The Cloudflare project `portfolio` is connected to `sjingoi/portfolio`, and every push to `main`
+The site deploys as a Worker that serves the static `dist/` folder (see [wrangler.jsonc](wrangler.jsonc)).
+The only server code is [worker/index.ts](worker/index.ts), which handles photo comments: it runs for
+`/photography/*` and `/api/*` only, and stores comments in the D1 database `comments`. The Cloudflare project `portfolio` is connected to `sjingoi/portfolio`, and every push to `main`
 runs `npm run build` and then `npx wrangler deploy`.
 
 - `PUBLIC_PHOTOS_URL=https://photos.jingoi.com` must be set as a **build** variable
   (Worker → Settings → Build → Variables and secrets), not a runtime variable. It's read at build time.
 - Node version comes from `.node-version`.
 - Custom domain: Worker → Settings → Domains & Routes → add `jingoi.com`.
-- Manual deploy from your machine: `npm run build && npx wrangler deploy`.
+- Manual deploy from your machine: `PUBLIC_PHOTOS_URL=https://photos.jingoi.com npm run build && npx wrangler deploy`.
+  `public/.assetsignore` keeps local `public/photos/` out of the upload.
+- Comments schema changes: add a file to `migrations/`, then `npx wrangler d1 migrations apply comments --remote`.
+- Delete a comment: `npx wrangler d1 execute comments --remote --command "DELETE FROM comments WHERE id = 42"`.
+- Test comments locally: `npm run preview:worker` (builds, sets up the local database, serves on http://localhost:8787). `npm run dev` does not run the Worker, so comments don't work there.

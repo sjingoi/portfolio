@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import Comments from '../../components/Comments.astro';
 import { getPhotos, resolvePhoto } from '../../lib/photos';
 
 export async function getStaticPaths() {
@@ -48,6 +49,10 @@ const meta = [
       </span>
     </figcaption>
   </figure>
+
+  <div class="narrow">
+    <Comments photoId={photo.id} />
+  </div>
 </Base>
 
 <style>

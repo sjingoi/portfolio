@@ -25,3 +25,6 @@ pnpm-debug.log*
 
 # photo exports (originals) - processed by npm run photos, stored in R2
 photos/
+
+# wrangler local state (local D1 database etc.)
+.wrangler/

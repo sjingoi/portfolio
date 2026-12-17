@@ -1,0 +1,61 @@
+---
+// Comments for one photo. The page stays static: the Worker (worker/index.ts) fills in the
+// [data-comment*] elements when the page is served and handles the form post. Without the
+// Worker (e.g. `astro dev`) the fallback text below is shown.
+interface Props {
+  /** Photo id from photos.yaml. */
+  photoId: string;
+}
+const { photoId } = Astro.props;
+---
+
+<section id="comments" class="comments">
+  <h2>Comments<span data-comment-count></span></h2>
+  <div data-comments>
+    <p class="muted">Comments couldn’t be loaded.</p>
+  </div>
+
+  <form method="post" action="/api/comments">
+    <p class="status" role="status" data-comment-status hidden></p>
+    <input type="hidden" name="photo" value={photoId} />
+    <label>
+      Name
+      <input name="name" required maxlength="50" autocomplete="nickname" />
+    </label>
+    <label>
+      Comment
+      <textarea name="body" required maxlength="2000" rows="4"></textarea>
+    </label>
+    <!-- Honeypot: hidden from people; posts that fill it in are ignored. -->
+    <label class="hp" aria-hidden="true">
+      Website
+      <input name="website" tabindex="-1" autocomplete="off" />
+    </label>
+    <button type="submit">Post comment</button>
+  </form>
+</section>
+
+<style>
+  .comments { margin-top: 2.5rem; border-top: 1px solid var(--rule); }
+  .comments :global(.comment-list) { list-style: none; padding: 0; margin: 0; }
+  .comments :global(.comment-list li) { padding: 0.75rem 0; border-bottom: 1px solid var(--rule); }
+  .comments :global(.comment-meta) { margin: 0; display: flex; gap: 0.75rem; align-items: baseline; }
+  .comments :global(.comment-meta time) { font-size: 0.875rem; }
+  .comments :global(.comment-body) { margin: 0.25rem 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+  form { display: grid; gap: 0.75rem; margin-top: 1.5rem; }
+  label { display: grid; gap: 0.25rem; font-size: 0.875rem; color: var(--muted); }
+  input, textarea, button {
+    font: inherit;
+    color: var(--fg);
+    background: var(--bg);
+    border: 1px solid var(--rule);
+    padding: 0.5rem 0.625rem;
+  }
+  textarea { resize: vertical; }
+  input:focus, textarea:focus { outline: 1px solid var(--muted); outline-offset: 0; }
+  button { justify-self: start; cursor: pointer; }
+  button:hover { border-color: var(--muted); }
+  .status { margin: 0; }
+  .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+</style>

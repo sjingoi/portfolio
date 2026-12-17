@@ -9,6 +9,7 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
+    "preview:worker": "PUBLIC_PHOTOS_URL=https://photos.jingoi.com astro build && wrangler d1 migrations apply comments --local && wrangler dev",
     "astro": "astro",
     "check": "astro check",
     "photos": "node --env-file-if-exists=.env scripts/photos.mjs",
