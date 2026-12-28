@@ -2,25 +2,29 @@
 title: FINCH Satellite Firmware
 description: Embedded real-time flight software for a 3U CubeSat, written in C on Zephyr RTOS. UofT Aerospace Team.
 github: https://github.com/utat-ss/finch-firmware
-tags: [C, Zephyr RTOS, STM32, CAN, CSP]
+tags: [C, Zephyr RTOS, STM32, CAN, CSP, MCUboot]
 order: 2
 date: May 2026 — Present
 thumbnail: /projects/utat.png
 ---
 
-I'm the deputy firmware lead on FINCH, a 3U CubeSat being built by the University of Toronto Aerospace Team. The flight software runs on Zephyr RTOS on STM32G4 microcontrollers.
+I'm the deputy firmware lead on FINCH, a 3U CubeSat being built by the University of Toronto Aerospace Team. The flight software is written in C on Zephyr RTOS and targets STM32G4 and STM32H7 microcontrollers. Alongside my own development work, I review embedded C, onboard new members, and advise the team on concurrency and fault tolerance.
 
-- Built a concurrent, link-agnostic [CubeSat Space Protocol](https://github.com/libcsp/libcsp) layer over UART and CAN, connecting 3 onboard computers and decoupling flight software from the physical bus.
-- Replaced a raw CAN command between the OBC and ADCS with a CSP service ([#182](https://github.com/utat-ss/finch-firmware/pull/182)), and added an optional CAN interface for CSP init ([#181](https://github.com/utat-ss/finch-firmware/pull/181)).
-- Wrote a Python tool to exercise CSP from a host machine (ping, ADCS requests), plus loopback tests for the CSP stack.
-- Review embedded C changes and advise the team on concurrency and fault tolerance.
+## Networking
 
-```
-$ python3 ./tool/csptool.py
-  1) ping
-  2) adcs get id
-  q) exit
-> 1
-Pinging node 1 with 100 bytes...
-Reply from node 1: bytes=100 time=39.0 ms
-```
+The satellite communicates using the [CubeSat Space Protocol](https://github.com/libcsp/libcsp) (CSP), a small network stack that lets the same application code run over different physical links.
+
+- Extended the team's CSP layer with a CAN interface ([#181](https://github.com/utat-ss/finch-firmware/pull/181)), and brought up CSP over UART on the payload development board.
+- Designed a CSP service that exposes attitude control (ADCS) commands over the network ([#182](https://github.com/utat-ss/finch-firmware/pull/182)). It validates each request and returns either data or an error code.
+- Wrote on-target tests covering valid commands, unknown commands, and malformed packets.
+- Wrote a Python tool to talk to the onboard computer from a host machine over CAN.
+
+A teammate has since built firmware updates over CAN on top of this work ([#186](https://github.com/utat-ss/finch-firmware/pull/186)).
+
+## Camera
+
+I'm developing the image pipeline for the payload board ([branch](https://github.com/utat-ss/finch-firmware/tree/pay-dcmi)). An OV7670 sensor is configured over I2C and clocked by a PWM timer on the STM32H7. Frames are captured through DCMI and DMA at 320×240, then split into packets and sent to a host computer over CSP.
+
+## Bootloader
+
+As an onboarding project, I implemented a dual-slot MCUboot bootloader on an STM32G4 board, with a custom flash layout for the swap-using-offset algorithm and updates triggered from application code.
