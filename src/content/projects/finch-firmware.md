@@ -23,7 +23,7 @@ A teammate has since built firmware updates over CAN on top of this work ([#186]
 
 ## Camera
 
-I'm developing the image pipeline for the payload board ([branch](https://github.com/utat-ss/finch-firmware/tree/pay-dcmi)). An OV7670 sensor is configured over I2C and clocked by a PWM timer on the STM32H7. Frames are captured through DCMI and DMA at 320×240, then split into packets and sent to a host computer over CSP.
+I'm developing the image pipeline for the payload board ([#188](https://github.com/utat-ss/finch-firmware/pull/188/)). An OV7670 sensor is configured over I2C and clocked by a PWM timer on the STM32H7. Frames are captured through DCMI and DMA at 320×240, then split into packets and sent to a host computer over CSP.
 
 ## Bootloader
 
