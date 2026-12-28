@@ -25,6 +25,11 @@ A teammate has since built firmware updates over CAN on top of this work ([#186]
 
 I'm developing the image pipeline for the payload board ([#188](https://github.com/utat-ss/finch-firmware/pull/188/)). An OV7670 sensor is configured over I2C and clocked by a PWM timer on the STM32H7. Frames are captured through DCMI and DMA at 320×240, then split into packets and sent to a host computer over CSP.
 
+<div class="img-row">
+  <img src="/projects/finch-camera.jpg" alt="OV7670 camera module wired to an STM32H7 Nucleo development board" width="1600" height="1200" style="flex: 1.333">
+  <img src="/projects/finch-camera-frame.png" alt="A 320×240 frame captured by the camera, viewed in YUView" width="1965" height="1230" style="flex: 1.598">
+</div>
+
 ## Bootloader
 
 As an onboarding project, I implemented a dual-slot MCUboot bootloader on an STM32G4 board, with a custom flash layout for the swap-using-offset algorithm and updates triggered from application code.

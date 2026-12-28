@@ -83,6 +83,9 @@ const isActive = (href: string) =>
   .muted { color: var(--muted); }
   code { font: 0.9em ui-monospace, SFMono-Regular, Menlo, monospace; }
   img { max-width: 100%; height: auto; }
+  /* Images side by side at equal height: give each image style="flex: <width / height>". */
+  .img-row { display: flex; gap: 0.75rem; align-items: flex-start; }
+  .img-row > img { min-width: 0; flex-basis: 0; }
 
   /* Photos: blurred placeholder (set inline as --blur) behind the image. Once loaded, the image fades in
      and the placeholder fades out, so it can't show through transparent images (only if JS runs). */
